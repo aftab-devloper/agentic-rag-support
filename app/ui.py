@@ -52,6 +52,8 @@ def build_timeline(data: dict) -> list[str]:
     trace = data.get("trace", [])
     verdicts = data.get("grade_verdicts", [])
     queries = data.get("queries_used", [])
+    if trace == ["smalltalk"]:
+        return ["Recognised a greeting or thank-you, so no document search was needed"]
     grade_i = 0
     query_i = 1
     for node in trace:
@@ -82,11 +84,12 @@ def build_timeline(data: dict) -> list[str]:
 
 
 def render_assistant(data: dict) -> None:
+    smalltalk = data.get("trace") == ["smalltalk"]
     if data.get("is_fallback"):
         st.info(data["answer"], title="Not found in documents")
     else:
         st.markdown(data["answer"])
-    if data.get("sources"):
+    if data.get("sources") and not smalltalk:
         with st.container(horizontal=True):
             for source in data["sources"]:
                 st.badge(source, color="primary")
@@ -115,6 +118,12 @@ def render_assistant(data: dict) -> None:
         col4.metric("Regenerations", data.get("regeneration_count", 0))
 
 
+def show_error(message: str) -> None:
+    """Show an error and keep it in the chat history so it survives reruns."""
+    st.error(message)
+    st.session_state.messages.append({"role": "assistant", "error": message})
+
+
 def ask(question: str) -> None:
     st.session_state.messages.append({"role": "user", "text": question})
     with st.chat_message("user"):
@@ -126,13 +135,18 @@ def ask(question: str) -> None:
                     f"{API_URL}/ask", json={"question": question}, timeout=120
                 )
             except httpx.HTTPError:
-                st.error(
+                show_error(
                     "Could not reach the Zenmart assistant service. "
                     "Please start the API with start.bat and try again."
                 )
                 return
+        if response.status_code == 422:
+            show_error("Please type a question of at least 2 characters.")
+            return
         if response.status_code != 200:
-            st.error("The assistant could not answer right now. Please try again in a moment.")
+            show_error(
+                "The assistant could not answer right now. Please try again in a moment."
+            )
             return
         data = response.json()
         render_assistant(data)
@@ -174,7 +188,10 @@ st.caption("Answers grounded in Zenmart's policy documents, with sources.")
 for message in st.session_state.messages:
     with st.chat_message(message["role"]):
         if message["role"] == "assistant":
-            render_assistant(message)
+            if message.get("error"):
+                st.error(message["error"])
+            else:
+                render_assistant(message)
         else:
             st.markdown(message["text"])
 
