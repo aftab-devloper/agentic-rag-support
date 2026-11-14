@@ -16,7 +16,7 @@ DB_NAME = "agentic_rag"
 CONN_KW = dict(host="127.0.0.1", port=5432, user="postgres", sslmode="require")
 
 SEARCH_SQL = """
-SELECT source, chunk_index, 1 - (embedding <=> %s::vector) AS similarity
+SELECT source, chunk_index, content, 1 - (embedding <=> %s::vector) AS similarity
 FROM chunks
 ORDER BY embedding <=> %s::vector
 LIMIT %s
@@ -26,7 +26,7 @@ LIMIT %s
 def search(question: str, top_k: int = 3) -> list[dict]:
     """Return the top_k most similar chunks to a question.
 
-    Each result has source, chunk_index and a cosine similarity in [0, 1].
+    Each result has source, chunk_index, content and a cosine similarity in [0, 1].
     """
     literal = vector_literal(embed_query(question))
     with psycopg.connect(
@@ -36,8 +36,13 @@ def search(question: str, top_k: int = 3) -> list[dict]:
     ) as conn, conn.cursor() as cur:
         cur.execute(SEARCH_SQL, (literal, literal, top_k))
         return [
-            {"source": source, "chunk_index": index, "similarity": float(similarity)}
-            for source, index, similarity in cur.fetchall()
+            {
+                "source": source,
+                "chunk_index": index,
+                "content": content,
+                "similarity": float(similarity),
+            }
+            for source, index, content, similarity in cur.fetchall()
         ]
 
 
