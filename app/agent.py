@@ -111,6 +111,8 @@ class AgentState(TypedDict, total=False):
     sources: list[str]
     trace: list[str]
     llm_calls: int
+    verify_verdict: str
+    unsupported_claims: list[str]
 
 
 def retrieve_node(state: AgentState) -> dict:
@@ -140,7 +142,10 @@ def grade_node(state: AgentState) -> dict:
             "role": "system",
             "content": (
                 "You grade retrieved Zenmart support-document chunks for relevance. "
-                "A chunk is relevant only if it could actually help answer the question. "
+                "Mark a chunk relevant ONLY if it explicitly states information that "
+                "directly answers the question. A chunk that is only about the same "
+                "topic, or that mentions something similar or related without actually "
+                "answering the question, must be graded no. "
                 "Reply with ONLY strict JSON, no markdown, exactly this shape: "
                 '{"results": [{"index": 0, "relevant": "yes"}, ...]} with one entry per chunk; '
                 'relevant is "yes" or "no".'
@@ -193,7 +198,10 @@ def rewrite_node(state: AgentState) -> dict:
             "role": "user",
             "content": (
                 f"Original question: {state['question']}\n"
-                "Rewrite it into a short search query likely to match the right policy document."
+                f"Previous queries already tried: {state['queries_used']}\n"
+                "Rewrite the question into a short search query that is clearly "
+                "different from every previous query, using different keywords or "
+                "synonyms, and likely to match the right policy document."
             ),
         },
     ]
@@ -205,6 +213,58 @@ def rewrite_node(state: AgentState) -> dict:
         "llm_calls": state["llm_calls"] + 1,
         "trace": state["trace"] + ["rewrite"],
     }
+
+
+def route_after_rewrite(state: AgentState) -> str:
+    """After a rewrite: retrieve again, unless the rewrite repeated a query."""
+    new_query = (state.get("query") or "").strip().lower()
+    previous = [q.strip().lower() for q in state["queries_used"][:-1]]
+    if new_query in previous:
+        return "fallback"
+    return "retrieve"
+
+
+def verify_node(state: AgentState) -> dict:
+    """One LLM call checking every fact in the answer against the chunks."""
+    relevant = state["relevant"]
+    context = "\n\n".join(
+        f"[{c['source']} chunk {c['chunk_index']}]\n{c['content'][:800]}" for c in relevant
+    )
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You verify that an answer is fully grounded in the provided document "
+                "excerpts. supported is yes ONLY if every fact in the answer is "
+                "explicitly stated in the excerpts. List every claim that is not "
+                "explicitly stated in unsupported_claims. Reply with ONLY strict JSON, "
+                'no markdown, exactly: {"supported": "yes" or "no", "unsupported_claims": ["..."]}'
+            ),
+        },
+        {
+            "role": "user",
+            "content": f"Excerpts:\n{context}\n\nAnswer to verify:\n{state['answer']}",
+        },
+    ]
+    text = llm(messages, json_mode=True)
+    supported, claims = "no", []
+    try:
+        data = parse_json(text)
+        supported = "yes" if str(data.get("supported", "no")).strip().lower() == "yes" else "no"
+        raw = data.get("unsupported_claims", [])
+        claims = [str(c) for c in raw] if isinstance(raw, list) else []
+    except Exception:
+        supported, claims = "no", ["verification reply could not be parsed as strict JSON"]
+    return {
+        "verify_verdict": supported,
+        "unsupported_claims": claims,
+        "llm_calls": state["llm_calls"] + 1,
+        "trace": state["trace"] + ["verify"],
+    }
+
+
+def route_after_verify(state: AgentState) -> str:
+    return "keep_answer" if state["verify_verdict"] == "yes" else "fallback"
 
 
 def generate_node(state: AgentState) -> dict:
@@ -248,6 +308,7 @@ def build_graph():
     graph.add_node("grade", grade_node)
     graph.add_node("rewrite", rewrite_node)
     graph.add_node("generate", generate_node)
+    graph.add_node("verify", verify_node)
     graph.add_node("fallback", fallback_node)
     graph.add_edge(START, "retrieve")
     graph.add_edge("retrieve", "grade")
@@ -256,8 +317,17 @@ def build_graph():
         route_after_grade,
         {"generate": "generate", "rewrite": "rewrite", "fallback": "fallback"},
     )
-    graph.add_edge("rewrite", "retrieve")
-    graph.add_edge("generate", END)
+    graph.add_conditional_edges(
+        "rewrite",
+        route_after_rewrite,
+        {"retrieve": "retrieve", "fallback": "fallback"},
+    )
+    graph.add_edge("generate", "verify")
+    graph.add_conditional_edges(
+        "verify",
+        route_after_verify,
+        {"keep_answer": END, "fallback": "fallback"},
+    )
     graph.add_edge("fallback", END)
     return graph.compile()
 
@@ -269,6 +339,8 @@ class AgentResult:
     trace: list[str]
     queries_used: list[str]
     grade_verdicts: list[list[dict]]
+    verify_verdict: str | None
+    unsupported_claims: list[str]
     llm_call_count: int
     elapsed_seconds: float
 
@@ -285,6 +357,8 @@ def run_agent(question: str) -> AgentResult:
             "verdicts": [],
             "trace": [],
             "llm_calls": 0,
+            "verify_verdict": "",
+            "unsupported_claims": [],
         }
     )
     return AgentResult(
@@ -293,6 +367,8 @@ def run_agent(question: str) -> AgentResult:
         trace=state["trace"],
         queries_used=state["queries_used"],
         grade_verdicts=state["verdicts"],
+        verify_verdict=state.get("verify_verdict") or None,
+        unsupported_claims=state.get("unsupported_claims", []),
         llm_call_count=state["llm_calls"],
         elapsed_seconds=time.perf_counter() - started,
     )

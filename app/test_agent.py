@@ -20,6 +20,9 @@ QUESTIONS = [
     ("Q7", "Do you charge customs duties on international orders."),
     ("Q8", "I want my money back, what do I do."),
     ("Q9", "What is the capital of France."),
+    ("Q10", "What is the fee for a diagnostic check on a repair."),
+    ("Q11", "Can I cancel my order after it has shipped."),
+    ("Q12", "Do you ship to Canada."),
 ]
 
 
@@ -42,6 +45,7 @@ def main() -> None:
                     f"chunk {verdict['chunk_index']} relevant={verdict['relevant']}"
                 )
         print(f"  LLM_CALLS: {result.llm_call_count}  ELAPSED: {result.elapsed_seconds:.2f}s")
+        print(f"  VERIFY: {result.verify_verdict}  UNSUPPORTED: {result.unsupported_claims}")
         print()
     print(
         f"TOTAL_LLM_CALLS: {total_calls}  "
