@@ -113,6 +113,7 @@ class AgentState(TypedDict, total=False):
     llm_calls: int
     verify_verdict: str
     unsupported_claims: list[str]
+    regeneration_count: int
 
 
 def retrieve_node(state: AgentState) -> dict:
@@ -264,7 +265,48 @@ def verify_node(state: AgentState) -> dict:
 
 
 def route_after_verify(state: AgentState) -> str:
-    return "keep_answer" if state["verify_verdict"] == "yes" else "fallback"
+    if state["verify_verdict"] == "yes":
+        return "keep_answer"
+    return "regenerate" if state["regeneration_count"] == 0 else "fallback"
+
+
+def regenerate_node(state: AgentState) -> dict:
+    """One LLM call: rewrite the answer without the unsupported claims."""
+    relevant = state["relevant"]
+    context = "\n\n".join(
+        f"[{c['source']} chunk {c['chunk_index']}]\n{c['content'][:800]}" for c in relevant
+    )
+    claims = "; ".join(state.get("unsupported_claims", []))
+    messages = [
+        {
+            "role": "system",
+            "content": (
+                "You fix an answer that failed a grounding check. Rewrite it using ONLY "
+                "facts explicitly stated in the provided excerpts, removing every listed "
+                "unsupported claim. Keep it to 1 to 3 sentences. If nothing useful "
+                "remains after removing the claims, return exactly the word: NO_ANSWER"
+            ),
+        },
+        {
+            "role": "user",
+            "content": (
+                f"Excerpts:\n{context}\n\nPrevious answer:\n{state['answer']}\n\n"
+                f"Unsupported claims to remove: {claims}"
+            ),
+        },
+    ]
+    new_answer = llm(messages).strip()
+    return {
+        "answer": new_answer,
+        "regeneration_count": state["regeneration_count"] + 1,
+        "llm_calls": state["llm_calls"] + 1,
+        "trace": state["trace"] + ["regenerate"],
+    }
+
+
+def route_after_regenerate(state: AgentState) -> str:
+    answer = state["answer"].strip().strip(".").upper()
+    return "verify" if answer != "NO_ANSWER" else "fallback"
 
 
 def generate_node(state: AgentState) -> dict:
@@ -276,8 +318,10 @@ def generate_node(state: AgentState) -> dict:
         {
             "role": "system",
             "content": (
-                "You are Zenmart's support assistant. Answer ONLY from the provided document "
-                "excerpts, in 1 to 3 sentences, then end with a final line "
+                "You are Zenmart's support assistant. Answer using ONLY facts explicitly "
+                "written in the provided document excerpts. Do not use any fact from "
+                "general knowledge or from outside the excerpts. Answer in 1 to 3 "
+                "sentences, then end with a final line "
                 "'Sources: <comma-separated document names you used>'. "
                 "If the excerpts do not contain the answer, reply with exactly: "
                 "I could not find this in Zenmart's documents. Please contact Zenmart support for help."
@@ -309,6 +353,7 @@ def build_graph():
     graph.add_node("rewrite", rewrite_node)
     graph.add_node("generate", generate_node)
     graph.add_node("verify", verify_node)
+    graph.add_node("regenerate", regenerate_node)
     graph.add_node("fallback", fallback_node)
     graph.add_edge(START, "retrieve")
     graph.add_edge("retrieve", "grade")
@@ -326,7 +371,12 @@ def build_graph():
     graph.add_conditional_edges(
         "verify",
         route_after_verify,
-        {"keep_answer": END, "fallback": "fallback"},
+        {"keep_answer": END, "regenerate": "regenerate", "fallback": "fallback"},
+    )
+    graph.add_conditional_edges(
+        "regenerate",
+        route_after_regenerate,
+        {"verify": "verify", "fallback": "fallback"},
     )
     graph.add_edge("fallback", END)
     return graph.compile()
@@ -341,6 +391,7 @@ class AgentResult:
     grade_verdicts: list[list[dict]]
     verify_verdict: str | None
     unsupported_claims: list[str]
+    regeneration_count: int
     llm_call_count: int
     elapsed_seconds: float
 
@@ -359,6 +410,7 @@ def run_agent(question: str) -> AgentResult:
             "llm_calls": 0,
             "verify_verdict": "",
             "unsupported_claims": [],
+            "regeneration_count": 0,
         }
     )
     return AgentResult(
@@ -369,6 +421,7 @@ def run_agent(question: str) -> AgentResult:
         grade_verdicts=state["verdicts"],
         verify_verdict=state.get("verify_verdict") or None,
         unsupported_claims=state.get("unsupported_claims", []),
+        regeneration_count=state.get("regeneration_count", 0),
         llm_call_count=state["llm_calls"],
         elapsed_seconds=time.perf_counter() - started,
     )

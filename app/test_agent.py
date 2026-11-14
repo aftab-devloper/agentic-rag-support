@@ -27,10 +27,14 @@ QUESTIONS = [
 
 
 def main() -> None:
+    selected = None
+    if len(sys.argv) > 1:
+        selected = {int(n) for n in sys.argv[1].split(",") if n.strip().isdigit()}
     total_calls = 0
     wall_started = time.perf_counter()
-    any_429 = False
     for label, question in QUESTIONS:
+        if selected is not None and int(label[1:]) not in selected:
+            continue
         result = run_agent(question)
         total_calls += result.llm_call_count
         print(f"{label}: {question}")
@@ -45,7 +49,7 @@ def main() -> None:
                     f"chunk {verdict['chunk_index']} relevant={verdict['relevant']}"
                 )
         print(f"  LLM_CALLS: {result.llm_call_count}  ELAPSED: {result.elapsed_seconds:.2f}s")
-        print(f"  VERIFY: {result.verify_verdict}  UNSUPPORTED: {result.unsupported_claims}")
+        print(f"  REGEN: {result.regeneration_count}  VERIFY: {result.verify_verdict}  UNSUPPORTED: {result.unsupported_claims}")
         print()
     print(
         f"TOTAL_LLM_CALLS: {total_calls}  "
