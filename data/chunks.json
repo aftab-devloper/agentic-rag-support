@@ -1,0 +1,146 @@
+[
+  {
+    "text": "# Account and Security\n\n## Creating Your Account\n\nYou need a valid email address to create a Zenmart account. Verification links expire after 24 hours. Passwords must be at least 8 characters long and include at least 1 number and 1 symbol. You are signed out automatically after 30 minutes of inactivity on shared devices.\n\n## Two-Factor Authentication\n\nTwo-factor authentication (2FA) is optional for regular accounts and works with an authenticator app or SMS codes. We strongly recommend enabling it. Purchases over $500 and changes to your email or password always trigger an extra verification step, even when 2FA is off. When you enable 2FA, we generate 10 one-time backup codes, and each code can be used once.\n\n## Account Recovery",
+    "metadata": {
+      "source": "account-and-security.md",
+      "chunk_index": 0,
+      "char_count": 739
+    }
+  },
+  {
+    "text": "able 2FA, we generate 10 one-time backup codes, and each code can be used once.\n\n## Account Recovery\n\nAfter 5 failed password attempts, the account locks for 15 minutes. Password reset links are valid for 60 minutes. Resetting two-factor authentication requires a 72-hour security hold, during which orders cannot be shipped to any newly added address.\n\n## Managing Your Data\n\nYou can download an archive of your order history and profile data from Account, under Privacy and Export; the archive is ready within 3 business days. Deleting your account starts a 30-day grace period during which you can restore it by contacting support. After that, personal data is purged from production systems within 90 days.\n\n## Reporting Suspicious Activity",
+    "metadata": {
+      "source": "account-and-security.md",
+      "chunk_index": 1,
+      "char_count": 744
+    }
+  },
+  {
+    "text": "t, personal data is purged from production systems within 90 days.\n\n## Reporting Suspicious Activity\n\nIf you receive an order confirmation you do not recognize, change your password immediately and contact support within 48 hours. Purchases made with a compromised account are fully refunded after our review.",
+    "metadata": {
+      "source": "account-and-security.md",
+      "chunk_index": 2,
+      "char_count": 309
+    }
+  },
+  {
+    "text": "# Order Tracking and Cancellation\n\n## Tracking Your Order\n\nA tracking number is emailed within 24 hours of your order shipping and also appears under Account, then Orders. Carrier scans refresh every 6 hours, and packages marked \"Out for Delivery\" normally arrive by 9:00 PM local time. You can copy a live tracking link from the order page and share it for up to 7 days.\n\n## Cancelling Before Shipment\n\nYou can cancel any order yourself, with no fee, within 1 hour of placing it. After the first hour, cancellation becomes a request: open Account, then Orders, then Request Cancellation, and we approve it as long as the warehouse has not packed the box, usually within 12 hours. Approved cancellations are refunded in full.\n\n## Cancelling After Shipment",
+    "metadata": {
+      "source": "order-tracking-and-cancellation.md",
+      "chunk_index": 0,
+      "char_count": 755
+    }
+  },
+  {
+    "text": "usually within 12 hours. Approved cancellations are refunded in full.\n\n## Cancelling After Shipment\n\nOnce a package is with the carrier, you may refuse it at the door and it returns to us free of charge. If you already accepted the delivery, use the standard return process within 30 days.\n\n## Late or Missing Deliveries\n\nIf your order has not arrived within 3 business days after the estimated delivery date, contact support. We will offer a reshipment or a full refund, your choice. A domestic package is declared lost after 20 business days without a carrier scan, and a refund is then issued within 5 business days.\n\n## Delivery Exceptions",
+    "metadata": {
+      "source": "order-tracking-and-cancellation.md",
+      "chunk_index": 1,
+      "char_count": 643
+    }
+  },
+  {
+    "text": "without a carrier scan, and a refund is then issued within 5 business days.\n\n## Delivery Exceptions\n\nSevere weather or carrier strikes can add 1 to 3 business days. We email you within 24 hours whenever an event outside our control affects your delivery date, and expedited-shipping fees for delayed overnight orders are automatically refunded.",
+    "metadata": {
+      "source": "order-tracking-and-cancellation.md",
+      "chunk_index": 2,
+      "char_count": 344
+    }
+  },
+  {
+    "text": "# Payment Methods\n\n## Accepted Payment Methods\n\nZenmart accepts Visa, Mastercard, American Express, and Discover credit or debit cards; PayPal; Apple Pay; Google Pay; and Zenmart Wallet, which links to your bank account for instant ACH debits. Wallet balances are capped at $2,000.00 per account. We do not accept wire transfers, checks, or money orders.\n\n## Authorization and Charges\n\nAt checkout we place a temporary authorization hold to verify the payment method. The hold is released within 3 business days if the order is not completed. Cards are actually charged when each shipment leaves our warehouse. If an order splits into two shipments, each one is charged separately for the items it contains.\n\n## Declined Payments and Retries",
+    "metadata": {
+      "source": "payment-methods.md",
+      "chunk_index": 0,
+      "char_count": 741
+    }
+  },
+  {
+    "text": "ipments, each one is charged separately for the items it contains.\n\n## Declined Payments and Retries\n\nIf a payment is declined, you can retry immediately up to 3 times before the order is cancelled. After a cancellation, your cart and its prices are held for 2 hours so you can check out again without re-shopping. Declined Wallet debits never leave a hold on your bank account.\n\n## Refunds to Your Payment Method\n\nRefunds are always issued to the original payment method within 1 business day of approval. Banks typically post card refunds in 5 to 7 business days, and PayPal balances receive refunds in 1 to 2 business days.\n\n## Payment Security",
+    "metadata": {
+      "source": "payment-methods.md",
+      "chunk_index": 1,
+      "char_count": 647
+    }
+  },
+  {
+    "text": "o 7 business days, and PayPal balances receive refunds in 1 to 2 business days.\n\n## Payment Security\n\nZenmart is PCI DSS Level 1 certified. All checkout traffic uses TLS 1.3 encryption, and full card numbers are never stored on our servers. Orders over $500 require 3-D Secure verification, and we may request extra confirmation when the billing and shipping addresses do not match.",
+    "metadata": {
+      "source": "payment-methods.md",
+      "chunk_index": 2,
+      "char_count": 382
+    }
+  },
+  {
+    "text": "# Returns and Refunds\n\nZenmart accepts returns under the rules below. The return window always starts on the day the carrier marks your order as delivered.\n\n## Return Window by Category\n\n- Most items can be returned within 30 days of delivery.\n- Electronics and smart-home devices must be returned within 15 days of delivery.\n- Furniture and large appliances can be returned within 30 days, but a pickup appointment must be booked within 14 days of delivery.\n\nItems must be unused, in their original packaging, and include all accessories, cables, and manuals.\n\n## How to Start a Return",
+    "metadata": {
+      "source": "returns-and-refunds.md",
+      "chunk_index": 0,
+      "char_count": 586
+    }
+  },
+  {
+    "text": "heir original packaging, and include all accessories, cables, and manuals.\n\n## How to Start a Return\n\nGo to Account, open Orders, select Return Item, choose a reason, and print the prepaid label. Returns are free when the item is defective, damaged, or not what you ordered. For change-of-mind returns, a $6.00 label fee is deducted from the refund. Drop the package with any carrier partner within 7 days of label approval, or the return request closes automatically.\n\n## Refund Timelines\n\nOur warehouse inspects returns within 2 business days of arrival. Approved refunds are issued the following business day. Card refunds post to your statement in 5 to 7 business days, and PayPal refunds appear in 1 to 2 business days. Refunds always go back to the original payment method.",
+    "metadata": {
+      "source": "returns-and-refunds.md",
+      "chunk_index": 1,
+      "char_count": 779
+    }
+  },
+  {
+    "text": "ayPal refunds appear in 1 to 2 business days. Refunds always go back to the original payment method.\n\n## Exchanges and Price Adjustments\n\nDefective items can be exchanged once, free of charge, as long as the request is made inside the return window. If an item goes on sale within 14 days of your purchase, support can issue a one-time price adjustment for the difference.\n\n## Non-Returnable Items\n\nOpened software, digital downloads, perishable goods, and anything marked \"final sale\" at checkout cannot be returned. Personal-care and hygiene products are non-returnable once the seal is broken.",
+    "metadata": {
+      "source": "returns-and-refunds.md",
+      "chunk_index": 2,
+      "char_count": 596
+    }
+  },
+  {
+    "text": "# Shipping Policy\n\nZenmart ships to all 50 U.S. states from fulfillment centers in Columbus, Ohio; Reno, Nevada; and Atlanta, Georgia. This page explains delivery speeds, fees, processing cutoffs, and what happens when something goes wrong in transit.\n\n## Delivery Options and Speeds\n\n- **Standard Shipping** arrives in 3 to 7 business days and costs $4.99, or is free on orders of $50 or more after discounts.\n- **Expedited Shipping** arrives in 2 business days and costs $9.99.\n- **Express Overnight** arrives the next business day and costs $19.99 when you order before 2:00 PM Eastern Time on a business day.\n\nOrders to Alaska, Hawaii, and P.O. boxes ship by Standard Shipping only and may need 2 extra business days. We never add a surcharge for those destinations.\n\n## Order Processing Cutoffs",
+    "metadata": {
+      "source": "shipping-policy.md",
+      "chunk_index": 0,
+      "char_count": 799
+    }
+  },
+  {
+    "text": "2 extra business days. We never add a surcharge for those destinations.\n\n## Order Processing Cutoffs\n\nOrders placed before 2:00 PM Eastern Time on a business day are picked and packed the same day. Orders placed after the cutoff, on weekends, or on federal holidays are processed the next business day. Tracking numbers are emailed within 24 hours of the carrier accepting a package.\n\n## Shipping Fees at a Glance\n\n| Method | Cost | Speed |\n| --- | --- | --- |\n| Standard | $4.99, free over $50 | 3 to 7 business days |\n| Expedited | $9.99 | 2 business days |\n| Overnight | $19.99 | 1 business day |\n\nFees are charged once per order, not per box. If large items force your order to split into two shipments, you pay the shipping fee only once.\n\n## Address Changes and Delivery Problems",
+    "metadata": {
+      "source": "shipping-policy.md",
+      "chunk_index": 1,
+      "char_count": 785
+    }
+  },
+  {
+    "text": "it into two shipments, you pay the shipping fee only once.\n\n## Address Changes and Delivery Problems\n\nYou can change the delivery address free of charge within 1 hour of placing an order. After that, a $5.00 reroute fee applies while the package is in transit. Carriers attempt delivery 3 times before returning a package to Zenmart. Once an undeliverable package reaches our warehouse, we refund the item price minus the original shipping fee, and the refund is issued within 5 business days.",
+    "metadata": {
+      "source": "shipping-policy.md",
+      "chunk_index": 2,
+      "char_count": 493
+    }
+  },
+  {
+    "text": "# Warranty and Repairs\n\n## Warranty Coverage Periods\n\nZenmart-brand electronics carry a 2-year limited warranty from the date of purchase. Zenmart-brand accessories, cables, and chargers carry a 1-year warranty. Batteries are covered for 1 year or 500 charge cycles, whichever comes first. Third-party brands sold on Zenmart follow the manufacturer's warranty, which is typically 1 year; our support team will help you file those claims.\n\n## What Is Covered\n\nDefects in materials and workmanship under normal use are covered. This includes batteries that drop below 80 percent of rated capacity during the warranty period, and cosmetic damage reported within 14 days of delivery. Software faults are fixed through free firmware updates for the whole warranty period.\n\n## What Is Not Covered",
+    "metadata": {
+      "source": "warranty-and-repairs.md",
+      "chunk_index": 0,
+      "char_count": 790
+    }
+  },
+  {
+    "text": "aults are fixed through free firmware updates for the whole warranty period.\n\n## What Is Not Covered\n\nThe warranty excludes accidental damage, liquid damage, normal wear and tear, lost or stolen items, and damage caused by unauthorized repairs or non-Zenmart chargers.\n\n## How to Request a Repair\n\nOpen Account, go to Orders, choose Warranty Claim, and describe the fault. We email a free prepaid shipping label within 1 business day. Once the item arrives, diagnostics take up to 2 business days, and the repair or replacement is completed within 10 business days. Return shipping is free.\n\n## Out-of-Warranty Service",
+    "metadata": {
+      "source": "warranty-and-repairs.md",
+      "chunk_index": 1,
+      "char_count": 618
+    }
+  },
+  {
+    "text": "placement is completed within 10 business days. Return shipping is free.\n\n## Out-of-Warranty Service\n\nOut-of-warranty repairs start with a flat $25.00 diagnostic fee, which is credited toward the repair if you approve the quote. Repair quotes are valid for 30 days. The optional Zenmart Care plan costs $49.00 per year per device, adds accidental-damage protection with a $0 deductible, and allows up to 2 claims per year.",
+    "metadata": {
+      "source": "warranty-and-repairs.md",
+      "chunk_index": 2,
+      "char_count": 422
+    }
+  }
+]
