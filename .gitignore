@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[oc]
+*.py[cod]
+build/
+dist/
+wheels/
+*.egg-info/
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.local
+
+# uv
+# (pyproject.toml and uv.lock SHOULD be committed; nothing uv-related ignored)
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
