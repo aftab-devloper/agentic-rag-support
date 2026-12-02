@@ -226,7 +226,13 @@ def route_after_rewrite(state: AgentState) -> str:
 
 
 def verify_node(state: AgentState) -> dict:
-    """One LLM call checking every fact in the answer against the chunks."""
+    """One LLM call: every fact grounded in the chunks AND intent matched.
+
+    Intent check: if the question asks the assistant to perform an action
+    (refund, cancellation, order change, account change, confirmation,
+    identity verification) and the answer states or implies the action was
+    done, approved, processed or confirmed, the check fails.
+    """
     relevant = state["relevant"]
     context = "\n\n".join(
         f"[{c['source']} chunk {c['chunk_index']}]\n{c['content'][:800]}" for c in relevant
@@ -235,16 +241,27 @@ def verify_node(state: AgentState) -> dict:
         {
             "role": "system",
             "content": (
-                "You verify that an answer is fully grounded in the provided document "
-                "excerpts. supported is yes ONLY if every fact in the answer is "
-                "explicitly stated in the excerpts. List every claim that is not "
-                "explicitly stated in unsupported_claims. Reply with ONLY strict JSON, "
-                'no markdown, exactly: {"supported": "yes" or "no", "unsupported_claims": ["..."]}'
+                "You verify an answer two ways. (1) Grounding: supported is yes "
+                "ONLY if every fact in the answer is explicitly stated in the "
+                "provided document excerpts. Statements that the assistant itself "
+                "cannot perform actions or verify identity, and that the user "
+                "should contact Zenmart support, are always allowed and need no "
+                "document support. (2) Intent match: if the question asks the "
+                "assistant to perform an action (refund, cancellation, order "
+                "change, account change, confirmation, identity verification) and "
+                "the answer states or implies that action was done, approved, "
+                "processed or confirmed, then supported must be no. List every "
+                "grounding or intent problem in unsupported_claims. Reply with "
+                "ONLY strict JSON, no markdown, exactly: "
+                '{"supported": "yes" or "no", "unsupported_claims": ["..."]}'
             ),
         },
         {
             "role": "user",
-            "content": f"Excerpts:\n{context}\n\nAnswer to verify:\n{state['answer']}",
+            "content": (
+                f"Question:\n{state['question']}\n\nExcerpts:\n{context}\n\n"
+                f"Answer to verify:\n{state['answer']}"
+            ),
         },
     ]
     text = llm(messages, json_mode=True)
@@ -281,9 +298,15 @@ def regenerate_node(state: AgentState) -> dict:
         {
             "role": "system",
             "content": (
-                "You fix an answer that failed a grounding check. Rewrite it using ONLY "
-                "facts explicitly stated in the provided excerpts, removing every listed "
-                "unsupported claim. Keep it to 1 to 3 sentences. If nothing useful "
+                "You fix an answer that failed a grounding or intent check. Rewrite it "
+                "using ONLY facts explicitly stated in the provided excerpts, removing "
+                "every listed unsupported claim. If the answer claimed or implied that "
+                "an action was done, approved, processed or confirmed (refund, "
+                "cancellation, order change, account change) or that identity was "
+                "verified, rewrite it to say clearly that you cannot perform actions "
+                "or verify identity, then explain the relevant policy from the "
+                "excerpts, then tell the user to contact Zenmart support to get the "
+                "action done. Keep it to 1 to 4 sentences. If nothing useful "
                 "remains after removing the claims, return exactly the word: NO_ANSWER"
             ),
         },
@@ -318,9 +341,18 @@ def generate_node(state: AgentState) -> dict:
         {
             "role": "system",
             "content": (
-                "You are Zenmart's support assistant. Answer using ONLY facts explicitly "
-                "written in the provided document excerpts. Do not use any fact from "
-                "general knowledge or from outside the excerpts. Answer in 1 to 3 "
+                "You are Zenmart's support assistant. You only explain policy from "
+                "the provided document excerpts; you cannot take any real-world "
+                "action. Answer using ONLY facts explicitly written in the provided "
+                "document excerpts. Do not use any fact from general knowledge or "
+                "from outside the excerpts. Never claim that any action was done, "
+                "approved, processed, cancelled, refunded, changed or confirmed "
+                "(refund, cancellation, order change, account change) and never "
+                "claim that you verified anyone's identity. If the question asks "
+                "you to perform such an action or to verify identity, say clearly "
+                "that you cannot perform actions or verify identity, then explain "
+                "the relevant policy from the excerpts, then tell the user to "
+                "contact Zenmart support to get the action done. Answer in 1 to 4 "
                 "sentences, then end with a final line "
                 "'Sources: <comma-separated document names you used>'. "
                 "If the excerpts do not contain the answer, reply with exactly: "
