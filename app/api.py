@@ -56,7 +56,7 @@ def strip_sources(text: str) -> str:
 
 def smalltalk_reply(question: str) -> str | None:
     """Return a fixed friendly reply for greetings, thanks and goodbyes."""
-    text = question.strip().lower()
+    text = question.strip().lower().rstrip(" .!?.,;:")
     if text in GREETINGS:
         return GREETING_REPLY
     if text in THANKS:
