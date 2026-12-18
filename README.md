@@ -2,6 +2,9 @@
 
 A customer-support assistant for the fictional e-commerce store **Zenmart** that answers policy questions only from a small set of company documents, shows the documents it used, and says when it does not know.
 
+> **Portfolio project.** Zenmart is a fictional store and this is a demo built for a
+> portfolio. It is not live production software and must not be used for real customers.
+
 ## Why it matters
 
 Support bots that invent policy details are a risk: a customer can be told a refund takes 14 days when the policy says 7, and nobody notices until the complaint. This assistant is built so that it cannot answer from memory.

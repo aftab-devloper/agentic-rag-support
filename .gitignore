@@ -10,10 +10,31 @@ wheels/
 # Virtual environments
 .venv/
 venv/
+env/
+.env/
 
-# Environment variables
+# Environment variables and secrets
 .env
-.env.local
+.env.*
+!.env.example
+*.pem
+*.key
+secrets.*
+credentials.*
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Local vector / database data
+*.db
+*.sqlite
+*.sqlite3
+chroma*/
+qdrant_storage/
+vectorstore*/
+*.pgdata/
+data/local/
 
 # uv
 # (pyproject.toml and uv.lock SHOULD be committed; nothing uv-related ignored)
@@ -26,3 +47,5 @@ Thumbs.db
 
 # Server logs
 .logs/
+logs/
+*.log
